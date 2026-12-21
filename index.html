@@ -213,6 +213,8 @@ fieldset input,.check input{width:auto;accent-color:var(--brand)}
 .msg{white-space:pre-wrap;font-size:.85rem;background:var(--surface);border-radius:var(--r);padding:12px;max-height:260px;overflow:auto;box-shadow:var(--shadow)}
 .wa{display:block;text-align:center;text-decoration:none}
 .cta.wa span+span{margin-left:8px}
+.promoline{color:var(--ok);font-weight:600}
+.promotag{display:inline-block;margin-top:4px;font-size:.74rem;font-weight:700;color:var(--tag-ink);background:var(--tag);border-radius:999px;padding:2px 8px}
 .ghost{font-weight:600;padding:12px;border-radius:999px;border:0;background:var(--surface);color:var(--brand);cursor:pointer;box-shadow:var(--shadow)}
 .demo{font-size:.78rem;color:var(--warn);font-weight:600}
 .clear{justify-self:start;margin-top:10px;font-size:.85rem;font-weight:600;padding:7px 14px;border-radius:999px;border:0;background:var(--surface);color:var(--warn);cursor:pointer;box-shadow:var(--shadow)}
@@ -408,6 +410,9 @@ let PRUEBA=false; try{ if(/[?&]prueba/.test(location.search)) sessionStorage.set
 const MIN = 35000, ENVIO = 5000, GRATIS = 50000, PAGE = 60;
 let R = [], P = [], S = [], IDX = [], TOK = [], byEan = new Map(), LOCAL_IMG = new Set();
 let BR = [], MK = new Map(), RANK = new Map(), OFERTAS = [];
+// Promos por cantidad (promos.json, sale de los combos de Vendita): [{n:nombre, e:[EAN], c:cantidad, p:precio}]. Se pueden mezclar los productos de la lista.
+let PROMOS = [], PROMO_DE = new Map();
+const promoTxt = pr => pr.c+" x "+fmt(pr.p);
 // Productos por peso: p[4] = gramos por cada toque del +. El precio de lista es por kg.
 const stepOf = p => p[4]||0;
 const fmtW = g => g>=1000 ? (g/1000).toLocaleString("es-AR")+" kg" : g+" g";
@@ -564,7 +569,8 @@ function card(p){
   const li=document.createElement("li"), c=document.createElement("div"); c.className="card";
   const ph=thumb(p); ph.className="ph"; ph.onclick=()=>openZoom(p); ph.appendChild(ctl(p[0]));
   const pr=document.createElement("div"); pr.className="price"; pr.textContent=priceLabel(p);
-  if(p[7]){ const o=document.createElement("span"); o.className="old"; o.textContent=fmt(p[7]); const w=document.createElement("div"); w.append(pr,o); w.style.display="flex"; w.style.alignItems="baseline"; c.dataset.of="1"; const b=document.createElement("span"); b.className="badge"; b.textContent="Oferta"; ph.appendChild(b); c.append(ph,w); }
+  if(p[7]){ const o=document.createElement("span"); o.className="old"; o.textContent=fmt(p[7]); const w=document.createElement("div"); w.append(pr,o); w.style.display="flex"; w.style.alignItems="baseline"; c.dataset.of="1"; const b=document.createElement("span"); b.className="badge"; b.textContent=PROMO_DE.has(p[0])?promoTxt(PROMO_DE.get(p[0])):"Oferta"; ph.appendChild(b); c.append(ph,w); }
+  else if(PROMO_DE.has(p[0])){ const b=document.createElement("span"); b.className="badge"; b.textContent=promoTxt(PROMO_DE.get(p[0])); ph.appendChild(b) }
   const n=document.createElement("div"); n.className="cname"; n.textContent=show(p); n.onclick=()=>openZoom(p);
   const sb=document.createElement("div"); sb.className="brand"; sb.textContent=UNIT(p)||S[p[5]]||R[p[2]];
   if(c.dataset.of) c.append(n,sb); else c.append(ph,n,sb,pr);
@@ -613,7 +619,7 @@ function home(){
   sec.appendChild(g);
   if(!RUBROS_ALL && R.length>8){ const v=document.createElement("button"); v.className="vertodos"; v.textContent="Ver los "+R.length+" rubros"; v.onclick=()=>{ RUBROS_ALL=true; home() }; sec.appendChild(v) }
   el.appendChild(sec);
-  if(OFERTAS.length){ const s=strip("Ofertas",OFERTAS.slice(0,12)); if(s){ s.querySelector(".sech").insertAdjacentHTML("beforeend",'<button class="more-link">Ver todas</button>'); s.querySelector(".more-link").onclick=showOfertas; el.appendChild(s) } }
+  if(OFERTAS.length){ const s=strip("Ofertas",OFERTAS.slice(0,12)); if(s){ const h=s.querySelector("h2"), w=document.createElement("div"), v=document.createElement("button"); w.className="sech"; v.className="more-link"; v.textContent="Ver todas"; v.onclick=showOfertas; h.replaceWith(w); w.append(h,v); el.appendChild(s) } }
   PORTADA.forEach(([t,e])=>{ const s=strip(t,e); if(s) el.appendChild(s) });
 }
 // Pestaña Ofertas: solo productos con precio rebajado real (ofertas.json). Si no hay, lo dice.
@@ -634,8 +640,10 @@ function row(p, inCart){
   const n=document.createElement("div"); n.className="name"; n.textContent=show(p);
   const m=document.createElement("div"); m.className="meta";
   const q=cart.get(p[0])||0;
+  const pm=PROMO_DE.get(p[0]);
   m.textContent = inCart ? (stepOf(p) ? qLabel(p,q)+" × "+priceLabel(p)+" = "+fmt(lineTotal(p,q))+" aprox." : q+" × "+fmt(p[3])+" = "+fmt(q*p[3])) : (S[p[5]]||R[p[2]])+(UNIT(p)?" · "+UNIT(p):"");
   left.append(n,m);
+  if(pm){ const t=document.createElement("div"); t.className="promotag"; t.textContent="Promo "+promoTxt(pm)+(pm.e.length>1?" · podés combinar sabores":""); left.appendChild(t) }
   const right=document.createElement("div"); right.className="right";
   const pr=document.createElement("div"); pr.className="price"; pr.textContent=priceLabel(p);
   right.append(pr, qtyCtl(p[0]));
@@ -678,8 +686,14 @@ function render(){
 }
 function totals(){
   let sub=0,n=0; cart.forEach((q,e)=>{ const p=byEan.get(e); if(p){sub+=lineTotal(p,q); n+=stepOf(p)?1:q} });
+  // Promos: por cada grupo completo de "c" unidades se cobra el precio de la promo en vez de la suma (igual que la caja).
+  const promos=[];
+  PROMOS.forEach(pr=>{ const us=[]; pr.e.forEach(e=>{ const p=byEan.get(e), q=cart.get(e)||0; if(p&&!stepOf(p)) for(let i=0;i<q;i++) us.push(p[3]) });
+    us.sort((a,b)=>b-a); const k=Math.floor(us.length/pr.c); if(!k) return;
+    const d=us.slice(0,k*pr.c).reduce((a,b)=>a+b,0)-k*pr.p; if(d>0) promos.push({txt:"Promo "+promoTxt(pr)+(k>1?" (x"+k+")":""),d}) });
+  const desc=promos.reduce((a,x)=>a+x.d,0), bruto=sub; sub-=desc;
   const envio = sub>=GRATIS||sub===0 ? 0 : ENVIO;
-  return {sub,n,envio,total:sub+envio};
+  return {sub,bruto,promos,n,envio,total:sub+envio};
 }
 function bar(){
   const t=totals();
@@ -713,7 +727,7 @@ function renderCart(){
   if(sug.length){ const h=document.createElement("h3"); h.textContent="¿Te olvidaste de algo?"; const u=document.createElement("ul"); u.className="rowscroll"; sug.forEach(e=>u.appendChild(card(byEan.get(e)))); fg.append(h,u) }
   const t=totals();
   if(!t.n){ closeSheet(); return }
-  $("totals").innerHTML = `<div><span>Productos</span><span>${fmt(t.sub)}</span></div><div><span>Envío</span><span>${t.envio?fmt(t.envio):"Gratis"}</span></div><div class="grand"><span>Total</span><span>${fmt(t.total)}</span></div>`;
+  $("totals").innerHTML = `<div><span>Productos</span><span>${fmt(t.bruto)}</span></div>${t.promos.map(x=>`<div class="promoline"><span>${x.txt}</span><span>−${fmt(x.d)}</span></div>`).join("")}<div><span>Envío</span><span>${t.envio?fmt(t.envio):"Gratis"}</span></div><div class="grand"><span>Total</span><span>${fmt(t.total)}</span></div>`;
   $("ftotal").textContent = fmt(t.total);
   $("minerr").hidden = t.sub>=MIN; $("minerr").textContent = "El pedido mínimo es de "+fmt(MIN)+". Te faltan "+fmt(MIN-t.sub)+".";
   $("next").disabled = t.sub<MIN;
@@ -769,7 +783,7 @@ function buildMsg(){
       s+=`${qLabel(p,q)} x ${show(p)} = ${fmt(lineTotal(p,q))}${stepOf(p)?" (aprox., se cobra el peso real)":""}\n`+(notes.get(e)?`   Nota: ${notes.get(e)}\n`:"")+(repl.get(e)==="p"?"   Si no hay: cambiar por uno parecido\n":repl.get(e)==="n"?"   Si no hay: no traer\n":"");
     });
   });
-  s+=`\nProductos: ${fmt(t.sub)}\nEnvío: ${t.envio?fmt(t.envio):"Gratis"}\n*Total: ${fmt(t.total)}*\n\n`;
+  s+=`\nProductos: ${fmt(t.bruto)}\n${t.promos.map(x=>x.txt+": -"+fmt(x.d)+"\n").join("")}Envío: ${t.envio?fmt(t.envio):"Gratis"}\n*Total: ${fmt(t.total)}*\n\n`;
   s+=`Nombre: ${v("f-nombre")}\nTeléfono: ${v("f-tel")}\nDirección: ${v("f-dir")}${v("f-entre")?" ("+v("f-entre")+")":""}\nTurno: ${$("f-turno").value}\nPago: ${pago}${pago==="Efectivo"&&v("f-vuelto")?" (paga con $"+v("f-vuelto")+")":""}\nReemplazos: Consultarme antes${[...cart.keys()].some(e=>repl.has(e))?" (salvo lo indicado en cada producto)":""}\nOfertas por WhatsApp: ${$("f-ofertas").checked?"Sí":"No"}`;
   if(v("f-notas")) s+=`\nNotas: ${v("f-notas")}`;
   if(ZONE_FAR) s+=`\n⚠️ Revisar zona: la dirección parece estar a más de 30 cuadras`;
@@ -861,9 +875,13 @@ fetch("productos.json").then(r=>r.json()).then(DATA=>{
   chips(); render();
   // Extras (marcas y más vendidos) y ofertas: si no cargan, la tienda funciona igual.
   fetch("extras.json").then(r=>r.ok?r.json():null).then(x=>{ if(!x) return; BR=x.b||[]; MK=new Map(Object.entries(x.m||{})); RANK=new Map((x.top||[]).map((e,i)=>[e,i])); render() }).catch(()=>{});
+  fetch("promos.json").then(r=>r.ok?r.json():null).then(x=>{ if(!Array.isArray(x)) return;
+    PROMOS=x.filter(pr=>pr&&pr.c>1&&pr.p>0&&Array.isArray(pr.e)).map(pr=>({...pr,e:pr.e.filter(e=>byEan.has(e))})).filter(pr=>pr.e.length);
+    PROMOS.forEach(pr=>pr.e.forEach(e=>{ if(!PROMO_DE.has(e)) PROMO_DE.set(e,pr); if(!OFERTAS.includes(e)) OFERTAS.push(e) }));
+    if(PROMOS.length){ render(); if(!$("sheet").hidden) renderCart() } }).catch(()=>{});
   fetch("ofertas.json").then(r=>r.ok?r.json():null).then(o=>{ if(!o) return;
     // Cada oferta es EAN: precio. Menor al precio actual = precio de oferta; mayor = precio anterior (el actual ya es el rebajado).
-    Object.entries(o).forEach(([e,pr])=>{ const p=byEan.get(e); if(!p || !(pr>0) || stepOf(p)) return; if(pr<p[3]){ p[7]=p[3]; p[3]=pr; OFERTAS.push(e) } else if(pr>p[3]){ p[7]=pr; OFERTAS.push(e) } });
+    Object.entries(o).forEach(([e,pr])=>{ const p=byEan.get(e); if(!p || !(pr>0) || stepOf(p)) return; if(pr<p[3]){ p[7]=p[3]; p[3]=pr } else if(pr>p[3]) p[7]=pr; else return; if(!OFERTAS.includes(e)) OFERTAS.push(e) });
     if(OFERTAS.length){ render(); if(!$("sheet").hidden) renderCart() } }).catch(()=>{});
 }).catch(err=>{ console.error(err); $("count").textContent = "No pudimos cargar los productos. Recargá la página." });
 </script>

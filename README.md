@@ -14,6 +14,8 @@ Para actualizar precios se regenera `productos.json` desde la última lista de p
 
 `ofertas.json` es `{"EAN": precio}`. Si el precio es menor al de `productos.json`, es el precio de oferta; si es mayor, es el precio anterior que se muestra tachado (el actual ya es el rebajado). Los días sin reparto están en `CERRADO` dentro de `fillTurnos` (`index.html`).
 
+`promos.json` son las promos por cantidad (ej. 3 x $2.500 mezclando sabores): `[{"n": nombre, "e": [EAN], "c": cantidad, "p": precio}]`. Sale de los combos activos de Vendita con `herramientas/promos_desde_vendita.py`; el carrito descuenta la diferencia igual que la caja.
+
 ## Fotos
 
 1. Fotos guardadas: archivo `fotos/<EAN>.jpg` y el EAN agregado a la lista `"f"` de `productos.json`. Tienen prioridad.

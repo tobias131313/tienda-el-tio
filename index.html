@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Hacé tu pedido al Súper El Tío con precio de góndola y recibilo en tu casa en Moreno. Pedido por WhatsApp.">
-<title>Súper El Tío 2.0 (prueba)</title>
-<meta name="robots" content="noindex">
+<title>Súper El Tío a domicilio · Moreno</title>
+<meta name="theme-color" content="#00337f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Súper El Tío a domicilio">
+<meta property="og:description" content="Hacé tu pedido con precio de góndola y recibilo en tu casa en Moreno.">
+<meta property="og:image" content="https://tobias131313.github.io/tienda-el-tio/logo.jpg">
+<meta property="og:url" content="https://tobias131313.github.io/tienda-el-tio/">
 <link rel="icon" href="logo.jpg">
+<link rel="apple-touch-icon" href="icono-180.png">
 <style>
-/* Súper El Tío 2.0 (prueba): mismo funcionamiento que index.html, capa visual nueva inspirada en iOS 27.
+/* Súper El Tío: capa visual inspirada en iOS.
    Fuente del sistema, azul como único acento, amarillo solo en ofertas, tarjetas blancas sobre gris, barra flotante. */
 :root{
   --bg:#f2f3f7; --surface:#ffffff; --ink:#15192b; --muted:#6b7084; --line:rgba(60,60,67,.12); --fill:#e8e9ee;
@@ -62,7 +68,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .recent button{font-size:.8rem;padding:4px 10px;border-radius:999px;border:0;background:var(--fill);color:var(--ink);cursor:pointer}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;font-size:.82rem;font-weight:500;padding:6px 12px;border-radius:999px;border:0;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
+.chip{flex:none;min-height:36px;font-size:.82rem;font-weight:500;padding:6px 12px;border-radius:999px;border:0;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
 .chip.sub{font-size:.8rem;padding:5px 11px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
 .chip.sub[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);box-shadow:none}
 .chips .lbl{flex:none;font-size:.78rem;color:var(--muted);align-self:center;padding-right:2px}
@@ -70,7 +76,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .chip.mk{font-size:.8rem;padding:5px 11px}
 /* Inicio comercial */
 .hero{display:grid;gap:12px;margin-block:12px 6px}
-.strip{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.strip{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted)}
+.strip span{white-space:nowrap}
 .strip::-webkit-scrollbar{display:none}
 .strip b{color:var(--ink);font-weight:600}
 .banners{display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
@@ -205,6 +212,7 @@ fieldset input,.check input{width:auto;accent-color:var(--brand)}
 .done{display:grid;gap:12px}
 .msg{white-space:pre-wrap;font-size:.85rem;background:var(--surface);border-radius:var(--r);padding:12px;max-height:260px;overflow:auto;box-shadow:var(--shadow)}
 .wa{display:block;text-align:center;text-decoration:none}
+.cta.wa span+span{margin-left:8px}
 .ghost{font-weight:600;padding:12px;border-radius:999px;border:0;background:var(--surface);color:var(--brand);cursor:pointer;box-shadow:var(--shadow)}
 .demo{font-size:.78rem;color:var(--warn);font-weight:600}
 .clear{justify-self:start;margin-top:10px;font-size:.85rem;font-weight:600;padding:7px 14px;border-radius:999px;border:0;background:var(--surface);color:var(--warn);cursor:pointer;box-shadow:var(--shadow)}
@@ -379,7 +387,7 @@ fieldset input,.check input{width:auto;accent-color:var(--brand)}
       <p class="ordnum" id="ordnum"></p>
       <p>Tu pedido está listo. Tocá el botón para mandarlo por WhatsApp. Si no se abre, copiá el texto y mandalo al número del súper.</p>
       <p class="demo" id="testthanks" hidden>¡Gracias por probar! Después contanos qué te costó o qué cambiarías.</p>
-      <a class="cta wa" id="walink" href="#" target="_blank" rel="noopener"><span>Abrir WhatsApp</span><span>➜</span></a>
+      <a class="cta wa" id="walink" href="#" target="_blank" rel="noopener"><span>Mandar pedido por WhatsApp</span><span>➜</span></a>
       <button class="ghost" id="copy">Copiar pedido</button>
       <div class="msg" id="msg"></div>
       <button class="ghost" id="back">Cambiar mis datos</button>
@@ -463,7 +471,7 @@ function filter(){
   if(words.length && RANK.size){ const rk=p=>RANK.has(p[0])?RANK.get(p[0]):1e9; exact.sort((a,b)=>rk(a)-rk(b)); abbr.sort((a,b)=>rk(a)-rk(b)) }
   results = exact.concat(abbr);
   // Navegando un rubro sin buscar: agrupado por subcategoría ("todos los fideos juntos").
-  if(rubro>=0 && !words.length) results.sort((a,b)=> ((S[a[5]]||"~").localeCompare(S[b[5]]||"~","es")) || show(a).localeCompare(show(b),"es"));
+  if(rubro>=0 && !words.length) results.sort((a,b)=> (!S[a[5]]-!S[b[5]]) || ((S[a[5]]||"").localeCompare(S[b[5]]||"","es")) || (LOCAL_IMG.has(b[0])-LOCAL_IMG.has(a[0])) || show(a).localeCompare(show(b),"es"));
 }
 function sortResults(){
   if(orden==="asc") results.sort((a,b)=>a[3]-b[3]);
@@ -714,9 +722,12 @@ function renderCart(){
 function fillTurnos(){
   const h=+new Intl.DateTimeFormat("en-GB",{timeZone:"America/Argentina/Buenos_Aires",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).replace(":",".");
   const sel=$("f-turno"), prev=sel.value, ops=[];
-  if(h<11) ops.push("Hoy, de 14 a 17 hs · pedilo antes de las 11");
-  if(h<17) ops.push("Hoy, de 18 a 21 hs · pedilo antes de las 17");
-  ops.push("Mañana, de 14 a 17 hs","Mañana, de 18 a 21 hs");
+  // El turno lleva el día y la fecha, para que el pedido se entienda aunque el WhatsApp se lea al otro día.
+  const dia=n=>new Intl.DateTimeFormat("es-AR",{timeZone:"America/Argentina/Buenos_Aires",weekday:"long",day:"numeric",month:"numeric"}).format(new Date(Date.now()+n*864e5)).replace(",","");
+  const hoy="Hoy "+dia(0), man="Mañana "+dia(1);
+  if(h<11) ops.push(hoy+", de 14 a 17 hs · pedilo antes de las 11");
+  if(h<17) ops.push(hoy+", de 18 a 21 hs · pedilo antes de las 17");
+  ops.push(man+", de 14 a 17 hs",man+", de 18 a 21 hs");
   sel.innerHTML=ops.map(o=>`<option>${o}</option>`).join("");
   if(ops.includes(prev)) sel.value=prev;
 }
@@ -759,7 +770,10 @@ function buildMsg(){
 }
 function enterResults(){ if(!NAV.includes("res")) pushNav("res") }
 function leaveResultsIfHome(){ if(!query.trim() && rubro<0 && NAV[NAV.length-1]==="res") closeNav("res") }
-$("q").addEventListener("input",e=>{ if(VIEW==="ofertas") VIEW=""; const was=!query.trim()&&rubro<0; query=e.target.value; marca=-1; shown=PAGE; if(was&&query.trim()) enterResults(); render(); showRecent(); leaveResultsIfHome() });
+let qTimer=null;
+function onQuery(v){ if(VIEW==="ofertas") VIEW=""; const was=!query.trim()&&rubro<0; query=v; marca=-1; shown=PAGE; if(was&&query.trim()) enterResults(); render(); showRecent(); leaveResultsIfHome() }
+// Mientras se escribe se espera un instante antes de redibujar, para que el teclado no se trabe en celulares lentos.
+$("q").addEventListener("input",e=>{ const v=e.target.value; clearTimeout(qTimer); $("sclear").hidden=!v.trim(); if(!v.trim()||!e.isTrusted) onQuery(v); else qTimer=setTimeout(()=>onQuery(v),140) });
 $("q").addEventListener("focus",showRecent);
 $("q").addEventListener("blur",()=>setTimeout(()=>{ $("recent").hidden=true },150));
 $("more").onclick=()=>{shown+=PAGE;render()};
@@ -778,6 +792,7 @@ $("form").addEventListener("submit",e=>{
   const miss=[["f-nombre","nombre"],["f-tel","teléfono"],["f-dir","dirección"]].filter(([id])=>!$(id).value.trim()).map(x=>x[1]);
   if(t.sub<MIN){ err.textContent="El pedido mínimo es de "+fmt(MIN)+". Te faltan "+fmt(MIN-t.sub)+"."; err.hidden=false; return }
   if(miss.length){ err.textContent="Completá tu "+miss.join(", ")+" para que podamos llevarte el pedido."; err.hidden=false; return }
+  if($("f-tel").value.replace(/\D/g,"").length<8){ err.textContent="Revisá el teléfono: tiene que ser un número con característica, por ejemplo 11 2345 6789."; err.hidden=false; $("f-tel").focus(); return }
   err.hidden=true;
   ORDNUM=String(Math.floor(1000+Math.random()*9000));
   const msg=buildMsg();

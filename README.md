@@ -2,13 +2,17 @@
 
 Tienda de pedidos online del Súper El Tío (Moreno). El cliente arma el carrito y el pedido se envía por WhatsApp al 11 2865-6389.
 
-- `index.html`: la tienda con la marca del local (diseño A: franja azul, precios amarillos, `logo.jpg`). Respaldos: `verde.html` (versión verde anterior) y `anterior.html` (versión de lista). `diseno-a/b/c.html` son las opciones de diseño que se mostraron.
+- `index.html`: la tienda. Las páginas de prueba y diseños anteriores (`ios.html`, `tienda-vieja.html`, `verde.html`, etc.) ahora solo redirigen a la tienda; las versiones viejas quedan en el historial de git.
 - Link de prueba para amigos: agregar `?prueba` a la dirección; el pedido de WhatsApp llega marcado como PEDIDO DE PRUEBA.
 - `productos.json`: productos y precios. Formato `{"r": [rubros], "p": [[EAN, nombre, índice de rubro, precio final con IVA]]}`.
 
 Reglas del pedido (en `index.html`): mínimo $35.000, envío $5.000, envío gratis desde $50.000.
 
 Para actualizar precios se regenera `productos.json` desde la última lista de precios del súper.
+
+## Ofertas y días sin reparto
+
+`ofertas.json` es `{"EAN": precio}`. Si el precio es menor al de `productos.json`, es el precio de oferta; si es mayor, es el precio anterior que se muestra tachado (el actual ya es el rebajado). Los días sin reparto están en `CERRADO` dentro de `fillTurnos` (`index.html`).
 
 ## Fotos
 
@@ -26,7 +30,7 @@ Para actualizar precios se regenera `productos.json` desde la última lista de p
 
 ## Venta cruzada ("Va bien con")
 
-Prueba en `venta-cruzada.html` (cuando se apruebe, pasa a `index.html`). Al sumar un producto aparece abajo una fila con lo que suele ir con él, y el carrito muestra "Va bien con tu pedido".
+Todavía no está en `index.html` (la prueba quedó en el historial de git). Al sumar un producto aparece abajo una fila con lo que suele ir con él, y el carrito muestra "Va bien con tu pedido".
 
 Las sugerencias salen de `sugerencias.json`:
 - `a`: aprendido de pedidos reales (`herramientas/aprender_sugerencias.py pedidos.json`). Tiene prioridad.

@@ -6,7 +6,7 @@ Tienda de pedidos online del Súper El Tío (Moreno). El cliente arma el carrito
 - Link de prueba para amigos: agregar `?prueba` a la dirección; el pedido de WhatsApp llega marcado como PEDIDO DE PRUEBA.
 - `productos.json`: productos y precios. Formato `{"r": [rubros], "p": [[EAN, nombre, índice de rubro, precio final con IVA]]}`.
 
-Reglas del pedido (en `index.html`): mínimo $25.000, envío $2.000, envío gratis desde $50.000.
+Reglas del pedido (en `index.html`): mínimo $35.000, envío $5.000, envío gratis desde $50.000.
 
 Para actualizar precios se regenera `productos.json` desde la última lista de precios del súper.
 

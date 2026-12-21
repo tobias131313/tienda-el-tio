@@ -397,7 +397,7 @@ fieldset input,.check input{width:auto;accent-color:var(--brand)}
 const WHATSAPP = "5491128656389"; // WhatsApp del súper: 11 2865-6389
 // Link de prueba para amigos: ?prueba marca los pedidos como PRUEBA (se recuerda mientras navegan).
 let PRUEBA=false; try{ if(/[?&]prueba/.test(location.search)) sessionStorage.setItem("eltio-prueba","1"); PRUEBA=sessionStorage.getItem("eltio-prueba")==="1" }catch(e){ PRUEBA=/[?&]prueba/.test(location.search) }
-const MIN = 25000, ENVIO = 2000, GRATIS = 50000, PAGE = 60;
+const MIN = 35000, ENVIO = 5000, GRATIS = 50000, PAGE = 60;
 let R = [], P = [], S = [], IDX = [], TOK = [], byEan = new Map(), LOCAL_IMG = new Set();
 let BR = [], MK = new Map(), RANK = new Map(), OFERTAS = [];
 // Productos por peso: p[4] = gramos por cada toque del +. El precio de lista es por kg.
@@ -576,7 +576,7 @@ function oldCart(){ try{ const s=JSON.parse(localStorage.getItem("eltio"+"-cart"
 function home(){
   const el=$("home"); el.innerHTML="";
   const hero=document.createElement("div"); hero.className="hero";
-  hero.innerHTML='<div class="strip"><span>🛵 Envío <b>$2.000</b> · gratis desde <b>$50.000</b></span><span>🕑 Entregas <b>14 a 17</b> y <b>18 a 21</b> hs</span><span>🧾 Mínimo <b>$25.000</b></span></div>';
+  hero.innerHTML='<div class="strip"><span>🛵 Envío <b>$5.000</b> · gratis desde <b>$50.000</b></span><span>🕑 Entregas <b>14 a 17</b> y <b>18 a 21</b> hs</span><span>🧾 Mínimo <b>$35.000</b></span></div>';
   const bn=document.createElement("div"); bn.className="banners";
   const mk=(cls,b,s,ico,fn,demo)=>{ const d=document.createElement("button"); d.className="banner "+cls; d.innerHTML="<b></b><span></span><i></i>"; d.querySelector("b").textContent=b; d.querySelector("span").textContent=s; d.querySelector("i").textContent=ico; if(demo){ const t=document.createElement("span"); t.className="demo"; t.textContent="Ejemplo"; d.appendChild(t) } d.onclick=fn; bn.appendChild(d) };
   mk("","Envío gratis desde $50.000","Pedí hoy y te lo llevamos en el turno que elijas","🛵",()=>goStrip("Lo más pedido"));
